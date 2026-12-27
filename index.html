@@ -58,43 +58,56 @@
 
   <!-- Arbeitsbereich der aktiven Ansicht -->
   <main class="viewport" id="viewport" role="main">
-    <!-- HUB 1: BÜRO (Schreibtisch, PC-Terminal, organisatorische Pinnwand) -->
+    <!-- HUB 1: BÜRO (Interaktive Szene mit Hotspots + Pinnwand darunter) -->
     <section class="hub-panel is-active" id="hub-office" aria-labelledby="office-heading">
       <div class="panel-header">
         <h2 id="office-heading">Einsatzbüro</h2>
-        <p class="panel-lead">Organisatorische Zentrale für Akten, PC-Abfragen und die Beweispinnwand.</p>
+        <p class="panel-lead">Wähle im Büro die Fallakte, das FBI-Terminal oder die Pinnwand.</p>
       </div>
 
-      <div class="office-grid">
-        <article class="card card--desk" id="office-desk">
-          <h3>Schreibtisch &amp; Fallakte</h3>
-          <p class="muted">Aktuelle Einsatznotizen, Durchschläge und Kapitel-Übersicht.</p>
-          <div class="card__actions">
-            <button type="button" class="btn btn--primary" id="btn-open-dossier">Akte öffnen</button>
-          </div>
-        </article>
-
-        <article class="card card--pc" id="office-pc">
-          <h3>FBI-Terminal</h3>
-          <p class="muted">Zugriff auf Logs, Datenbanken und interne Berichte (wird mit Falldaten gefüllt).</p>
-          <div class="card__actions">
-            <button type="button" class="btn btn--primary" id="btn-open-pc">Terminal starten</button>
-          </div>
-        </article>
-
-        <article class="card card--board" id="office-board">
-          <div class="card__row">
-            <div>
-              <h3>Pinnwand (Organisatorisch)</h3>
-              <p class="muted">Beweise anpinnen, sortieren und Notizen ablegen – ohne Rätselzwang.</p>
-            </div>
-            <button type="button" class="btn btn--secondary" id="btn-add-note">+ Notiz</button>
-          </div>
-          <div class="pinboard" id="pinboard-grid" aria-live="polite">
-            <p class="empty-state">Noch keine Beweise oder Notizen angepinnt.</p>
-          </div>
-        </article>
+      <div class="office-stage" id="office-stage">
+        <img
+          class="office-scene-img"
+          src="assets/scenes/buero.jpg"
+          alt="FBI-Einsatzbüro mit Pinnwand, Monitor und Fallakte"
+        />
+        <button
+          type="button"
+          class="office-hotspot"
+          id="btn-open-dossier"
+          style="left: 66%; top: 76%;"
+        >
+          Akte
+        </button>
+        <button
+          type="button"
+          class="office-hotspot"
+          id="btn-open-pc"
+          style="left: 56%; top: 53%;"
+        >
+          PC
+        </button>
+        <a
+          href="#office-board"
+          class="office-hotspot"
+          style="left: 24%; top: 42%; text-decoration: none;"
+        >
+          Pinnwand
+        </a>
       </div>
+
+      <article class="card card--board" id="office-board" style="margin-top: 16px;">
+        <div class="card__row">
+          <div>
+            <h3>Pinnwand (Organisatorisch)</h3>
+            <p class="muted">Beweise anpinnen, sortieren und Notizen ablegen – ohne Rätselzwang.</p>
+          </div>
+          <button type="button" class="btn btn--secondary" id="btn-add-note">+ Notiz</button>
+        </div>
+        <div class="pinboard" id="pinboard-grid" aria-live="polite">
+          <p class="empty-state">Noch keine Beweise oder Notizen angepinnt.</p>
+        </div>
+      </article>
     </section>
 
     <!-- HUB 2: GEBÄUDE (Stockwerke, begehbare Räume, Hotspots & Vor-Ort-Checks) -->
