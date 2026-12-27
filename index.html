@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1320" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Akte Null" />
+  <meta name="description" content="Akte Null – Der stille Server: FBI-Forensik-Adventure als installierbare PWA." />
+
+  <title>Akte Null – Der stille Server</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="app-shell">
+  <!-- Oberste Einsatzleiste -->
+  <header class="topbar" role="banner">
+    <div class="topbar__brand">
+      <span class="badge-fbi" aria-hidden="true">FBI // BAU</span>
+      <div>
+        <h1 class="topbar__title">Akte Null – Der stille Server</h1>
+        <p class="topbar__subtitle" id="case-status-label">Kapitel 1 · Grundgerüst bereit</p>
+      </div>
+    </div>
+
+    <div class="topbar__actions">
+      <button type="button" class="btn btn--ghost" id="btn-hints" aria-haspopup="dialog">
+        Hinweise
+      </button>
+      <button type="button" class="btn btn--ghost" id="btn-save-info" aria-haspopup="dialog">
+        Spielstand
+      </button>
+      <button type="button" class="btn btn--ghost" id="btn-install" hidden>
+        Installieren
+      </button>
+    </div>
+  </header>
+
+  <!-- Haupt-Navigation zwischen den 4 Hubs -->
+  <nav class="hub-nav" aria-label="Einsatzbereiche">
+    <button type="button" class="hub-tab is-active" data-hub="office">
+      Büro <span class="hub-tab__tag">PC &amp; Pinnwand</span>
+    </button>
+    <button type="button" class="hub-tab" data-hub="building">
+      Gebäude <span class="hub-tab__tag">Etagen &amp; Tatort</span>
+    </button>
+    <button type="button" class="hub-tab" data-hub="lab">
+      Labor <span class="hub-tab__tag">Forensik-Rack</span>
+    </button>
+    <button type="button" class="hub-tab" data-hub="interrogation">
+      Verhörraum <span class="hub-tab__tag">Befragungen</span>
+    </button>
+  </nav>
+
+  <!-- Arbeitsbereich der aktiven Ansicht -->
+  <main class="viewport" id="viewport" role="main">
+    <!-- HUB 1: BÜRO (Schreibtisch, PC-Terminal, organisatorische Pinnwand) -->
+    <section class="hub-panel is-active" id="hub-office" aria-labelledby="office-heading">
+      <div class="panel-header">
+        <h2 id="office-heading">Einsatzbüro</h2>
+        <p class="panel-lead">Organisatorische Zentrale für Akten, PC-Abfragen und die Beweispinnwand.</p>
+      </div>
+
+      <div class="office-grid">
+        <article class="card card--desk" id="office-desk">
+          <h3>Schreibtisch &amp; Fallakte</h3>
+          <p class="muted">Aktuelle Einsatznotizen, Durchschläge und Kapitel-Übersicht.</p>
+          <div class="card__actions">
+            <button type="button" class="btn btn--primary" id="btn-open-dossier">Akte öffnen</button>
+          </div>
+        </article>
+
+        <article class="card card--pc" id="office-pc">
+          <h3>FBI-Terminal</h3>
+          <p class="muted">Zugriff auf Logs, Datenbanken und interne Berichte (wird mit Falldaten gefüllt).</p>
+          <div class="card__actions">
+            <button type="button" class="btn btn--primary" id="btn-open-pc">Terminal starten</button>
+          </div>
+        </article>
+
+        <article class="card card--board" id="office-board">
+          <div class="card__row">
+            <div>
+              <h3>Pinnwand (Organisatorisch)</h3>
+              <p class="muted">Beweise anpinnen, sortieren und Notizen ablegen – ohne Rätselzwang.</p>
+            </div>
+            <button type="button" class="btn btn--secondary" id="btn-add-note">+ Notiz</button>
+          </div>
+          <div class="pinboard" id="pinboard-grid" aria-live="polite">
+            <p class="empty-state">Noch keine Beweise oder Notizen angepinnt.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- HUB 2: GEBÄUDE (Stockwerke, begehbare Räume, Hotspots & Vor-Ort-Checks) -->
+    <section class="hub-panel" id="hub-building" aria-labelledby="building-heading" hidden>
+      <div class="panel-header">
+        <h2 id="building-heading">Einsatzgebäude</h2>
+        <p class="panel-lead">Stockwerk wählen, Räume untersuchen, Personen vor Ort ansprechen oder einbestellen.</p>
+      </div>
+
+      <div class="floor-bar" id="floor-bar" role="tablist" aria-label="Stockwerke"></div>
+
+      <div class="building-layout">
+        <aside class="room-list" id="room-list" aria-label="Räume im Stockwerk"></aside>
+
+        <div class="scene-stage" id="scene-stage">
+          <div class="scene-stage__toolbar">
+            <span id="scene-title">Kein Raum gewählt</span>
+            <div class="scene-stage__tools">
+              <button type="button" class="btn btn--ghost" id="btn-toggle-loupe" aria-pressed="false">
+                Lupe
+              </button>
+              <button type="button" class="btn btn--ghost" id="btn-summon-suspect" disabled>
+                In Verhörraum einladen
+              </button>
+            </div>
+          </div>
+          <div class="scene-canvas" id="scene-canvas">
+            <img id="scene-image" alt="" hidden />
+            <div class="scene-placeholder" id="scene-placeholder">
+              Platzhalter für Szenenbild (<code>assets/scenes/</code>)
+            </div>
+            <div class="hotspot-layer" id="hotspot-layer"></div>
+          </div>
+          <p class="scene-caption" id="scene-caption"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HUB 3: LABOR (Voll ausgestattetes Rack + aktive Module & Bereitschaftsgeräte) -->
+    <section class="hub-panel" id="hub-lab" aria-labelledby="lab-heading" hidden>
+      <div class="panel-header">
+        <h2 id="lab-heading">Forensik-Labor</h2>
+        <p class="panel-lead">Vollständiges Geräte-Rack: aktive Analysemodule und Geräte im Bereitschafts-/Inaktiv-Status.</p>
+      </div>
+      <div class="lab-rack" id="lab-rack"></div>
+    </section>
+
+    <!-- HUB 4: VERHÖRRAUM (Einbestellte Personen, Dialoge & Abgleich) -->
+    <section class="hub-panel" id="hub-interrogation" aria-labelledby="interrogation-heading" hidden>
+      <div class="panel-header">
+        <h2 id="interrogation-heading">Verhörraum</h2>
+        <p class="panel-lead">Vertiefte Befragungen mit Personen, die du vor Ort getroffen und eingeladen hast.</p>
+      </div>
+      <div class="interrogation-layout">
+        <aside class="suspect-list" id="suspect-list" aria-label="Eingeladene Personen"></aside>
+        <div class="dialogue-stage" id="dialogue-stage">
+          <p class="empty-state">Wähle links eine eingeladene Person aus, um das Gespräch zu beginnen.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Untere Inventar- & Asservatenleiste (Touch-optimiert) -->
+  <footer class="inventory-dock" aria-label="Inventar und Asservate">
+    <div class="inventory-dock__header">
+      <strong>Asservate &amp; Inventar</strong>
+      <span class="muted" id="inventory-hint">Tippe ein Objekt zum Prüfen oder Kombinieren an.</span>
+    </div>
+    <div class="inventory-strip" id="inventory-strip" role="list"></div>
+  </footer>
+
+  <!-- Modaler Dialog für Lupe, PC, Labor-Minispiele, Hinweise & Spielstand -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal__header">
+        <h2 id="modal-title">Dialog</h2>
+        <button type="button" class="btn btn--ghost" id="modal-close" aria-label="Schließen">✕</button>
+      </div>
+      <div class="modal__body" id="modal-body"></div>
+      <div class="modal__footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast für kurze Rückmeldungen -->
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <!-- Falldaten (spoilerfrei gekapselt) und Kern-Engine -->
+  <script src="data/case01.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
