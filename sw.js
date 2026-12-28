@@ -2,7 +2,7 @@
    Akte Null – Service Worker (Offline-Cache für PWA)
    ========================================================= */
 
-const CACHE_NAME = "akte-null-v3";
+const CACHE_NAME = "akte-null-v4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -13,7 +13,13 @@ const CORE_ASSETS = [
   "./assets/scenes/buero.jpg",
   "./assets/scenes/tatort_lobby.jpg",
   "./assets/scenes/tatort_server.jpg",
+  "./assets/scenes/leitstelle.jpg",
+  "./assets/scenes/usv_technikraum.jpg",
   "./assets/scenes/labor_rack.jpg",
+  "./assets/scenes/labor_mikroskopie.jpg",
+  "./assets/scenes/labor_rfid.jpg",
+  "./assets/scenes/labor_ballistik.jpg",
+  "./assets/scenes/labor_toxikologie.jpg",
   "./assets/scenes/verhoerraum.jpg",
   "./assets/scenes/akte_detail.jpg",
   "./assets/scenes/pc_terminal.jpg"
