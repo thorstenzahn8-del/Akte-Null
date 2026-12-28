@@ -26,7 +26,7 @@ window.CASE_01_DATA = {
   rooms: {
     lobby: {
       name: "Hauptlobby & Drehkreuz",
-      image: "assets/scenes/tatort_lobby.jpg",
+      image: "assets/scenes/buero.jpg",
       description: "Glasfront, Besuchertresen und elektronisches Drehkreuz. Auf dem Boden liegt ein kaum sichtbarer Abrieb.",
       summonableSuspectId: "weber",
       hotspots: [
@@ -82,7 +82,7 @@ window.CASE_01_DATA = {
 
     airlock: {
       name: "Zugangsschleuse UG",
-      image: "assets/scenes/tatort_lobby.jpg",
+      image: "assets/scenes/buero.jpg",
       description: "Stahltür zum Kaltgang. Das Statuslicht flackert bernsteinfarben.",
       hotspots: [
         {
@@ -99,7 +99,7 @@ window.CASE_01_DATA = {
 
     server_aisle: {
       name: "Serverraum · Kaltgang",
-      image: "assets/scenes/tatort_server.jpg",
+      image: "assets/scenes/buero.jpg",
       description: "Reihenweise Racks im Dämmerlicht. Rack 04 zeigt keinen Netzwerk-Traffic, läuft aber auf Notstrom.",
       summonableSuspectId: "lindner",
       hotspots: [
@@ -125,7 +125,7 @@ window.CASE_01_DATA = {
 
     ups_room: {
       name: "USV- & Technikraum",
-      image: "assets/scenes/tatort_server.jpg",
+      image: "assets/scenes/buero.jpg",
       description: "Batteriebänke und Trennschalter. Hier riecht es schwach nach Ozon.",
       hotspots: [
         {
