@@ -54,7 +54,7 @@ window.CASE_01_DATA = {
 
     security_office: {
       name: "Wach- & Leitstelle",
-      image: "assets/scenes/buero.jpg",
+      image: "assets/scenes/leitstelle.jpg",
       description: "Monitore, Schichtpläne und ein Kartenleser für den Lastenaufzug ins UG.",
       summonableSuspectId: "keller",
       hotspots: [
@@ -125,7 +125,7 @@ window.CASE_01_DATA = {
 
     ups_room: {
       name: "USV- & Technikraum",
-      image: "assets/scenes/tatort_server.jpg",
+      image: "assets/scenes/usv_technikraum.jpg",
       description: "Batteriebänke und Trennschalter. Hier riecht es schwach nach Ozon.",
       hotspots: [
         {
@@ -160,6 +160,7 @@ window.CASE_01_DATA = {
     {
       id: "microscopy",
       name: "Mikroskopie & Materialabgleich",
+      image: "assets/scenes/labor_mikroskopie.jpg",
       status: "active",
       description: "Vergleicht Fasern, Partikel und Oberflächenrückstände aus dem Gebäude.",
       onOpen({ state, openModal }) {
@@ -183,6 +184,7 @@ window.CASE_01_DATA = {
     {
       id: "badge_forensics",
       name: "RFID / Badge-Forensik",
+      image: "assets/scenes/labor_rfid.jpg",
       status: "active",
       description: "Prüft Ausweisrohlinge, Programmier-Spuren und Zeitstempel.",
       onOpen({ state, openModal }) {
@@ -201,6 +203,7 @@ window.CASE_01_DATA = {
     {
       id: "ballistics",
       name: "Ballistik-Vergleichsbank",
+      image: "assets/scenes/labor_ballistik.jpg",
       status: "standby",
       description: "Projektil- und Hülsenanalyse.",
       standbyNote: "Bereitschaft: In diesem Einsatz liegen keine Schusswaffen-Asservate vor."
@@ -208,6 +211,7 @@ window.CASE_01_DATA = {
     {
       id: "toxicology",
       name: "Toxikologie & GC/MS",
+      image: "assets/scenes/labor_toxikologie.jpg",
       status: "standby",
       description: "Flüssigkeits- und Rückstands-Chromatographie.",
       standbyNote: "Bereitschaft: Aktuell keine flüssigen Proben zur Trennung erforderlich."
