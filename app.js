@@ -126,13 +126,30 @@
   function sceneBannerHtml(src, alt) {
     return `
       <div class="stage-scene-banner">
-        <img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="lazy" onerror="this.closest('.stage-scene-banner').style.display='none'" />
+        <img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="lazy" />
       </div>
     `;
   }
 
   function modalPreviewHtml(src, alt) {
-    return `<img class="modal-scene-preview" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="lazy" onerror="this.style.display='none'" />`;
+    return `<img class="modal-scene-preview" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="lazy" />`;
+  }
+
+  function bindFallbackImages(container) {
+    container?.querySelectorAll("img").forEach((img) => {
+      img.addEventListener(
+        "error",
+        () => {
+          const banner = img.closest(".stage-scene-banner");
+          if (banner) {
+            banner.style.display = "none";
+          } else {
+            img.style.display = "none";
+          }
+        },
+        { once: true }
+      );
+    });
   }
 
   // =========================================================
@@ -141,6 +158,7 @@
   function openModal(title, bodyHtml, footerButtons = []) {
     el.modalTitle.textContent = title;
     el.modalBody.innerHTML = bodyHtml;
+    bindFallbackImages(el.modalBody);
     el.modalFooter.innerHTML = "";
 
     footerButtons.forEach((btnCfg) => {
@@ -213,210 +231,4 @@
             <div class="pin-card__title">${escapeHtml(pin.title)}</div>
             <div class="pin-card__body">${escapeHtml(pin.body)}</div>
             <div class="pin-card__meta">
-              <span>${escapeHtml(pin.createdAt || "")}</span>
-              <button type="button" class="btn btn--ghost" data-remove-pin="${escapeHtml(pin.id)}" style="min-height:32px;padding:0 10px;font-size:0.78rem;">Entfernen</button>
-            </div>
-          </article>
-        `
-      )
-      .join("");
-
-    el.pinboardGrid.querySelectorAll("[data-remove-pin]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = btn.dataset.removePin;
-        state.pins = state.pins.filter((p) => p.id !== id);
-        saveState();
-        renderPinboard();
-      });
-    });
-  }
-
-  // =========================================================
-  // Gebäude: Stockwerke, Räume, Hotspots, Lupe
-  // =========================================================
-  function ensureActiveRoom() {
-    const floors = caseData.floors || [];
-    if (!floors.length) return null;
-
-    if (!state.activeFloorId || !floors.some((f) => f.id === state.activeFloorId)) {
-      state.activeFloorId = floors[0].id;
-    }
-    const floor = floors.find((f) => f.id === state.activeFloorId);
-    const roomIds = floor?.rooms || [];
-
-    if (!state.activeRoomId || !roomIds.includes(state.activeRoomId)) {
-      state.activeRoomId = roomIds[0] || null;
-    }
-    return caseData.rooms?.[state.activeRoomId] || null;
-  }
-
-  function renderBuilding() {
-    const floors = caseData.floors || [];
-    if (!floors.length) {
-      el.floorBar.innerHTML = "";
-      el.roomList.innerHTML = `<p class="empty-state">Noch keine Stockwerke in Kapitel 1 definiert.</p>`;
-      el.sceneTitle.textContent = "Kein Raum verfügbar";
-      el.hotspotLayer.innerHTML = "";
-      return;
-    }
-
-    const activeRoom = ensureActiveRoom();
-
-    el.floorBar.innerHTML = floors
-      .map(
-        (floor) => `
-          <button type="button" class="floor-btn ${floor.id === state.activeFloorId ? "is-active" : ""}" data-floor="${escapeHtml(floor.id)}">
-            ${escapeHtml(floor.label)}
-          </button>
-        `
-      )
-      .join("");
-
-    el.floorBar.querySelectorAll("[data-floor]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.activeFloorId = btn.dataset.floor;
-        const floor = floors.find((f) => f.id === state.activeFloorId);
-        state.activeRoomId = floor?.rooms?.[0] || null;
-        saveState();
-        renderBuilding();
-      });
-    });
-
-    const activeFloor = floors.find((f) => f.id === state.activeFloorId);
-    const roomIds = activeFloor?.rooms || [];
-
-    el.roomList.innerHTML = roomIds
-      .map((roomId) => {
-        const room = caseData.rooms?.[roomId];
-        if (!room) return "";
-        const unlocked = !room.unlockFlag || Boolean(state.flags[room.unlockFlag]);
-        return `
-          <button type="button" class="room-item ${roomId === state.activeRoomId ? "is-active" : ""}" data-room="${escapeHtml(roomId)}" ${unlocked ? "" : "disabled"}>
-            <strong>${escapeHtml(room.name)}</strong>
-            <span class="muted" style="font-size:0.78rem;">${unlocked ? "Zugang frei" : "Gesperrt"}</span>
-          </button>
-        `;
-      })
-      .join("");
-
-    el.roomList.querySelectorAll("[data-room]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.activeRoomId = btn.dataset.room;
-        saveState();
-        renderBuilding();
-      });
-    });
-
-    if (!activeRoom) return;
-
-    el.sceneTitle.textContent = activeRoom.name;
-    el.sceneCaption.textContent = activeRoom.description || "";
-
-    if (activeRoom.image) {
-      el.sceneImage.src = activeRoom.image;
-      el.sceneImage.alt = activeRoom.name;
-      el.sceneImage.hidden = false;
-      el.scenePlaceholder.hidden = true;
-      el.sceneImage.onerror = () => {
-        el.sceneImage.hidden = true;
-        el.scenePlaceholder.hidden = false;
-      };
-    } else {
-      el.sceneImage.hidden = true;
-      el.scenePlaceholder.hidden = false;
-    }
-
-    const hotspots = Array.isArray(activeRoom.hotspots) ? activeRoom.hotspots : [];
-    el.hotspotLayer.innerHTML = hotspots
-      .map(
-        (hs, idx) => `
-          <button type="button" class="hotspot" style="left:${Number(hs.x)}\%;top:${Number(hs.y)}%;" data-hs="${idx}" title="${escapeHtml(hs.label || "Spur")}">
-            ${idx + 1}
-          </button>
-        `
-      )
-      .join("");
-
-    el.hotspotLayer.querySelectorAll("[data-hs]").forEach((btn) => {
-      btn.addEventListener("click", () => handleHotspot(hotspots[Number(btn.dataset.hs)]));
-    });
-
-    const summonable = activeRoom.summonableSuspectId;
-    el.btnSummon.disabled = !summonable;
-    el.btnSummon.onclick = () => {
-      if (!summonable) return;
-      if (!state.summonedSuspects.includes(summonable)) {
-        state.summonedSuspects.push(summonable);
-        saveState();
-        toast("Person in den Verhörraum eingeladen.");
-      } else {
-        toast("Person ist bereits im Verhörraum.");
-      }
-      state.activeSuspectId = summonable;
-      switchHub("interrogation");
-    };
-  }
-
-  function handleHotspot(hs) {
-    if (!hs) return;
-
-    if (state.selectedItemId && hs.acceptsItemId === state.selectedItemId) {
-      if (hs.unlockFlag) state.flags[hs.unlockFlag] = true;
-      if (hs.givesItemId) addInventoryItem(hs.givesItemId);
-      state.selectedItemId = null;
-      saveState();
-      renderInventory();
-      renderBuilding();
-      openModal(hs.label || "Aktion", `<p>${escapeHtml(hs.onUseText || "Erfolgreich angewendet.")}</p>`, [
-        { label: "OK", variant: "btn--primary", onClick: (close) => close() }
-      ]);
-      return;
-    }
-
-    if (hs.givesItemId && !state.inventory.includes(hs.givesItemId)) {
-      addInventoryItem(hs.givesItemId);
-    }
-
-    if (hs.pinTitle && !state.pins.some((p) => p.id === `auto_${hs.pinTitle}`)) { state.pins.unshift({ id: `auto_${hs.pinTitle}`,
-        title: hs.pinTitle,
-        body: hs.pinBody || hs.inspectText || "",
-        createdAt: "Spur"
-      });
-      saveState();
-    }
-
-    const detail = state.loupeActive && hs.loupeText ? hs.loupeText : hs.inspectText || "Keine Besonderheiten.";
-    openModal(hs.label || "Untersuchung", `<p>${escapeHtml(detail)}</p>`, [ { label: "Schließen", variant: "btn--primary", onClick: (close) => close() } ]); }  // ========================================================= // Labor-Rack (aktive Module + Bereitschaft/Inaktiv) // ========================================================= function renderLab() { const modules = caseData.labModules \vert{}\vert{} []; const banner = sceneBannerHtml("assets/scenes/labor_rack.jpg", "Forensik-Rack im Labor");  if (!modules.length) { el.labRack.innerHTML = `${banner}<p class="empty-state">Noch keine Labor-Module geladen.</p>`;
-      return;
-    }
-
-    el.labRack.innerHTML =
-      banner +
-      modules
-        .map((mod) => {
-          const isActive = mod.status === "active";
-          return `
-            <article class="lab-module ${isActive ? "lab-module--active" : "lab-module--standby"}">
-              <span class="status-pill ${isActive ? "status-pill--active" : "status-pill--standby"}">
-                ${isActive ? "Aktiv" : "Bereitschaft"}
-              </span>
-              <h3>${escapeHtml(mod.name)}</h3>
-              <p class="muted">${escapeHtml(mod.description || "")}</p>
-              <button type="button" class="btn ${isActive ? "btn--secondary" : "btn--ghost"}" data-lab="${escapeHtml(mod.id)}">
-                ${isActive ? "Modul öffnen" : "Status prüfen"}
-              </button>
-            </article>
-          `;
-        })
-        .join("");
-
-    el.labRack.querySelectorAll("[data-lab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const mod = modules.find((m) => m.id === btn.dataset.lab);
-        if (!mod) return;
-        if (typeof mod.onOpen === "function") {
-          mod.onOpen({ state, saveState, openModal, toast, addInventoryItem, renderInventory });
-        } else {
-          openModal(
-            mod.name,
-            `<p>${escapeHtml(mod.standbyNote || "
+              <span>${escapeHtml(pin.createdAt || "")
