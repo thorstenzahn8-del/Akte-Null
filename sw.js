@@ -2,14 +2,21 @@
    Akte Null – Service Worker (Offline-Cache für PWA)
    ========================================================= */
 
-const CACHE_NAME = "akte-null-v1";
+const CACHE_NAME = "akte-null-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
   "./manifest.json",
-  "./data/case01.js"
+  "./data/case01.js",
+  "./assets/scenes/buero.jpg",
+  "./assets/scenes/tatort_lobby.jpg",
+  "./assets/scenes/tatort_server.jpg",
+  "./assets/scenes/labor_rack.jpg",
+  "./assets/scenes/verhoerraum.jpg",
+  "./assets/scenes/akte_detail.jpg",
+  "./assets/scenes/pc_terminal.jpg"
 ];
 
 self.addEventListener("install", (event) => {
@@ -36,6 +43,25 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+
+  const isHtmlRequest =
+    event.request.mode === "navigate" ||
+    (event.request.headers.get("accept") || "").includes("text/html");
+
+  if (isHtmlRequest) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200 && response.type === "basic") {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match("./index.html"))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then((cached) => {
