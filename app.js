@@ -46,6 +46,7 @@
     ]
   };
 
+  // DOM-Referenzen
   const el = {
     statusLabel: document.getElementById("case-status-label"),
     hubTabs: Array.from(document.querySelectorAll(".hub-tab")),
@@ -84,6 +85,9 @@
     btnAddNote: document.getElementById("btn-add-note")
   };
 
+  // =========================================================
+  // Persistenz & Hilfsfunktionen
+  // =========================================================
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -121,14 +125,20 @@
 
   function sceneBannerHtml(src, alt) {
     return (
-      '<div class="stage-scene-banner">' +
+      '<div class="stage-scene-banner" style="grid-column:1/-1;">' +
       '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(alt) + '" loading="lazy" />' +
       "</div>"
     );
   }
 
   function modalPreviewHtml(src, alt) {
-    return '<img class="modal-scene-preview" src="' + escapeHtml(src) + '" alt="' + escapeHtml(alt) + '" loading="lazy" />';
+    return (
+      '<img class="modal-scene-preview" src="' +
+      escapeHtml(src) +
+      '" alt="' +
+      escapeHtml(alt) +
+      '" loading="lazy" />'
+    );
   }
 
   function bindFallbackImages(container) {
@@ -137,14 +147,20 @@
         "error",
         () => {
           const banner = img.closest(".stage-scene-banner");
-          if (banner) banner.style.display = "none";
-          else img.style.display = "none";
+          if (banner) {
+            banner.style.display = "none";
+          } else {
+            img.style.display = "none";
+          }
         },
         { once: true }
       );
     });
   }
 
+  // =========================================================
+  // Modal-Steuerung
+  // =========================================================
   function openModal(title, bodyHtml, footerButtons = []) {
     el.modalTitle.textContent = title;
     el.modalBody.innerHTML = bodyHtml;
@@ -169,6 +185,9 @@
     el.modalFooter.innerHTML = "";
   }
 
+  // =========================================================
+  // Hub-Navigation
+  // =========================================================
   function switchHub(hubId) {
     if (!el.hubPanels[hubId]) return;
     state.activeHub = hubId;
@@ -191,6 +210,9 @@
     if (hubId === "interrogation") renderInterrogation();
   }
 
+  // =========================================================
+  // Büro: Akte, PC, Pinnwand
+  // =========================================================
   function openDossier() {
     openModal(
       "Fallakte & Briefing",
@@ -217,9 +239,11 @@
           .join("")
       : '<p class="muted">' + escapeHtml(caseData.pc?.welcome || "Keine Einträge vorhanden.") + "</p>";
 
-    openModal("FBI-Terminal", modalPreviewHtml("assets/scenes/pc_terminal.jpg", "FBI-Terminal") + listHtml, [
-      { label: "Schließen", variant: "btn--primary", onClick: (close) => close() }
-    ]);
+    openModal(
+      "FBI-Terminal",
+      modalPreviewHtml("assets/scenes/pc_terminal.jpg", "FBI-Terminal") + listHtml,
+      [{ label: "Schließen", variant: "btn--primary", onClick: (close) => close() }]
+    );
   }
 
   function addPinNote() {
@@ -284,6 +308,9 @@
     });
   }
 
+  // =========================================================
+  // Gebäude: Stockwerke, Räume, Hotspots, Lupe
+  // =========================================================
   function ensureActiveRoom() {
     const floors = caseData.floors || [];
     if (!floors.length) return null;
@@ -460,6 +487,9 @@
     ]);
   }
 
+  // =========================================================
+  // Labor-Rack (aktive Module + Bereitschaft/Inaktiv)
+  // =========================================================
   function renderLab() {
     const modules = caseData.labModules || [];
     const banner = sceneBannerHtml("assets/scenes/labor_rack.jpg", "Forensik-Rack im Labor");
@@ -475,6 +505,7 @@
       modules
         .map((mod) => {
           const isActive = mod.status === "active";
+          const imgHtml = mod.image ? modalPreviewHtml(mod.image, mod.name) : "";
           return (
             '<article class="lab-module ' +
             (isActive ? "lab-module--active" : "lab-module--standby") +
@@ -482,7 +513,9 @@
             (isActive ? "status-pill--active" : "status-pill--standby") +
             '">' +
             (isActive ? "Aktiv" : "Bereitschaft") +
-            "</span><h3>" +
+            "</span>" +
+            imgHtml +
+            "<h3>" +
             escapeHtml(mod.name) +
             '</h3><p class="muted">' +
             escapeHtml(mod.description || "") +
@@ -506,9 +539,13 @@
         if (typeof mod.onOpen === "function") {
           mod.onOpen({ state, saveState, openModal, toast, addInventoryItem, renderInventory });
         } else {
+          const detailImg = mod.image ? modalPreviewHtml(mod.image, mod.name) : "";
           openModal(
             mod.name,
-            "<p>" + escapeHtml(mod.standbyNote || "Gerät ist kalibriert, wird in diesem Kapitel aber nicht benötigt.") + "</p>",
+            detailImg +
+              "<p>" +
+              escapeHtml(mod.standbyNote || "Gerät ist kalibriert, wird in diesem Kapitel aber nicht benötigt.") +
+              "</p>",
             [{ label: "Schließen", variant: "btn--primary", onClick: (close) => close() }]
           );
         }
@@ -516,13 +553,17 @@
     });
   }
 
+  // =========================================================
+  // Verhörraum
+  // =========================================================
   function renderInterrogation() {
     const summonedIds = state.summonedSuspects || [];
     const banner = sceneBannerHtml("assets/scenes/verhoerraum.jpg", "FBI-Verhörraum");
 
     if (!summonedIds.length) {
       el.suspectList.innerHTML = '<p class="empty-state">Noch niemand eingeladen.</p>';
-      el.dialogueStage.innerHTML = banner + '<p class="empty-state">Lade Personen im Gebäude-Hub in den Verhörraum ein.</p>';
+      el.dialogueStage.innerHTML =
+        banner + '<p class="empty-state">Lade Personen im Gebäude-Hub in den Verhörraum ein.</p>';
       bindFallbackImages(el.dialogueStage);
       return;
     }
@@ -620,6 +661,9 @@
     });
   }
 
+  // =========================================================
+  // Inventar & Kombination
+  // =========================================================
   function addInventoryItem(itemId) {
     if (!itemId || state.inventory.includes(itemId)) return;
     state.inventory.push(itemId);
@@ -693,6 +737,9 @@
     });
   }
 
+  // =========================================================
+  // Hinweise, Spielstand & PWA-Installation
+  // =========================================================
   function openHints() {
     const hints = caseData.hints || [];
     const current = hints[Math.min(state.hintStep, Math.max(hints.length - 1, 0))] || "Keine Hinweise hinterlegt.";
