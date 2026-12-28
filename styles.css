@@ -54,6 +54,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 .app-shell {
   min-height: 100dvh;
   display: flex;
@@ -335,6 +339,10 @@ code {
 
 .card--board {
   grid-column: 1 / -1;
+}
+
+#office-board {
+  scroll-margin-top: 96px;
 }
 
 /* Organisatorische Pinnwand */
@@ -787,7 +795,10 @@ code {
     flex-wrap: wrap;
   }
 }
-/* Interaktive Büro-Szene */
+
+/* =========================================================
+   Interaktive Büro-Szene
+   ========================================================= */
 .office-stage {
   position: relative;
   width: 100%;
