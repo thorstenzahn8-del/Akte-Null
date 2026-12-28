@@ -82,7 +82,7 @@ window.CASE_01_DATA = {
 
     airlock: {
       name: "Zugangsschleuse UG",
-      image: "assets/scenes/tatort_lobby.jpg",
+      image: "assets/scenes/zugangsschleuse_ug.jpg",
       description: "Stahltür zum Kaltgang. Das Statuslicht flackert bernsteinfarben.",
       hotspots: [
         {
