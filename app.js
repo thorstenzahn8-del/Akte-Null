@@ -437,6 +437,11 @@
 
     const summonable = activeRoom.summonableSuspectId;
     el.btnSummon.disabled = !summonable;
+    el.btnSummon.textContent = summonable
+      ? state.summonedSuspects.includes(summonable)
+        ? "Im Verhörraum (öffnen)"
+        : "In Verhörraum einladen"
+      : "In Verhörraum einladen";
     el.btnSummon.onclick = () => {
       if (!summonable) return;
       if (!state.summonedSuspects.includes(summonable)) {
@@ -493,15 +498,31 @@
   function renderLab() {
     const modules = caseData.labModules || [];
     const banner = sceneBannerHtml("assets/scenes/labor_rack.jpg", "Forensik-Rack im Labor");
+    const selectedItemName = state.selectedItemId
+      ? caseData.items?.[state.selectedItemId]?.name || state.selectedItemId
+      : null;
+    const selectionBar =
+      '<div class="card" style="grid-column:1/-1;padding:12px 16px;">' +
+      '<div class="card__row" style="align-items:center;">' +
+      "<div><strong>Aktives Asservat im Dock:</strong> " +
+      (selectedItemName
+        ? "<code>" + escapeHtml(selectedItemName) + "</code>"
+        : '<span class="muted">Keines ausgewählt – wähle unten ein Asservat an, um es an einer Station einzusetzen.</span>') +
+      "</div>" +
+      (state.selectedItemId
+        ? '<button type="button" class="btn btn--ghost" id="btn-clear-lab-selection" style="min-height:36px;padding:0 12px;">Auswahl lösen</button>'
+        : "") +
+      "</div></div>";
 
     if (!modules.length) {
-      el.labRack.innerHTML = banner + '<p class="empty-state">Noch keine Labor-Module geladen.</p>';
+      el.labRack.innerHTML = banner + selectionBar + '<p class="empty-state">Noch keine Labor-Module geladen.</p>';
       bindFallbackImages(el.labRack);
       return;
     }
 
     el.labRack.innerHTML =
       banner +
+      selectionBar +
       modules
         .map((mod) => {
           const isActive = mod.status === "active";
@@ -532,18 +553,39 @@
 
     bindFallbackImages(el.labRack);
 
+    document.getElementById("btn-clear-lab-selection")?.addEventListener("click", () => {
+      state.selectedItemId = null;
+      saveState();
+      renderInventory();
+      renderLab();
+      toast("Auswahl aufgehoben.");
+    });
+
     el.labRack.querySelectorAll("[data-lab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const mod = modules.find((m) => m.id === btn.dataset.lab);
         if (!mod) return;
+        const selectedItemId = state.selectedItemId || null;
+
+        const openLabModal = (title, bodyHtml, footerButtons = []) => {
+          const preview = mod.image ? modalPreviewHtml(mod.image, mod.name) : "";
+          openModal(title, preview + bodyHtml, footerButtons);
+        };
+
         if (typeof mod.onOpen === "function") {
-          mod.onOpen({ state, saveState, openModal, toast, addInventoryItem, renderInventory });
+          mod.onOpen({
+            state,
+            selectedItemId,
+            saveState,
+            openModal: openLabModal,
+            toast,
+            addInventoryItem,
+            renderInventory
+          });
         } else {
-          const detailImg = mod.image ? modalPreviewHtml(mod.image, mod.name) : "";
-          openModal(
+          openLabModal(
             mod.name,
-            detailImg +
-              "<p>" +
+            "<p>" +
               escapeHtml(mod.standbyNote || "Gerät ist kalibriert, wird in diesem Kapitel aber nicht benötigt.") +
               "</p>",
             [{ label: "Schließen", variant: "btn--primary", onClick: (close) => close() }]
@@ -601,7 +643,7 @@
     const suspect = caseData.suspects?.[state.activeSuspectId];
     if (!suspect) return;
 
-    const history = state.dialogueHistory[suspect.id] || [
+    const history = state.dialogueHistory[state.activeSuspectId] || [
       { speaker: suspect.name, text: suspect.intro || "Ich stehe für Fragen zur Verfügung.", isPlayer: false }
     ];
 
@@ -654,7 +696,7 @@
         nextHistory.push({ speaker: suspect.name, text: q.answer, isPlayer: false });
         if (q.setsFlag) state.flags[q.setsFlag] = true;
         if (q.givesItemId) addInventoryItem(q.givesItemId);
-        state.dialogueHistory[suspect.id] = nextHistory;
+        state.dialogueHistory[state.activeSuspectId] = nextHistory;
         saveState();
         renderInterrogation();
       });
@@ -701,17 +743,21 @@
         const id = btn.dataset.inv;
         if (!state.selectedItemId) {
           state.selectedItemId = id;
+          saveState();
           el.inventoryHint.textContent =
             "Ausgewählt: " +
             (caseData.items?.[id]?.name || id) +
-            " – wähle ein zweites Objekt zum Kombinieren oder einen Tatort-Hotspot.";
+            " – wähle eine Laborstation, einen Tatort-Hotspot oder ein zweites Objekt.";
           renderInventory();
+          if (state.activeHub === "lab") renderLab();
           return;
         }
         if (state.selectedItemId === id) {
           state.selectedItemId = null;
+          saveState();
           el.inventoryHint.textContent = "Auswahl aufgehoben.";
           renderInventory();
+          if (state.activeHub === "lab") renderLab();
           return;
         }
 
@@ -733,6 +779,7 @@
         el.inventoryHint.textContent = "Tippe ein Objekt zum Prüfen oder Kombinieren an.";
         saveState();
         renderInventory();
+        if (state.activeHub === "lab") renderLab();
       });
     });
   }
