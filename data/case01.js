@@ -204,33 +204,57 @@ window.CASE_01_DATA = {
       id: "ballistics",
       name: "Ballistik-Vergleichsbank",
       image: "assets/scenes/labor_ballistik.jpg",
-      status: "standby",
+      status: "active",
       description: "Projektil- und Hülsenanalyse.",
-      standbyNote: "Bereitschaft: In diesem Einsatz liegen keine Schusswaffen-Asservate vor."
+      onOpen({ openModal }) {
+        openModal(
+          "Ballistik-Vergleichsbank",
+          "<p>Station ist einsatzbereit. Aktuell liegen keine Schusswaffen-Asservate im Inventar vor.</p>",
+          [{ label: "Schließen", variant: "btn--primary", onClick: (c) => c() }]
+        );
+      }
     },
     {
       id: "toxicology",
       name: "Toxikologie & GC/MS",
       image: "assets/scenes/labor_toxikologie.jpg",
-      status: "standby",
+      status: "active",
       description: "Flüssigkeits- und Rückstands-Chromatographie.",
-      standbyNote: "Bereitschaft: Aktuell keine flüssigen Proben zur Trennung erforderlich."
+      onOpen({ openModal }) {
+        openModal(
+          "Toxikologie & GC/MS",
+          "<p>Station ist kalibriert und einsatzbereit. Aktuell keine flüssigen Proben zur Trennung im Inventar.</p>",
+          [{ label: "Schließen", variant: "btn--primary", onClick: (c) => c() }]
+        );
+      }
     },
     {
       id: "dna_serology",
       name: "DNA & Serologie",
       image: "assets/scenes/labor_dna.jpg",
-      status: "standby",
+      status: "active",
       description: "Kapillarelektrophorese und Spuren-Profilierung.",
-      standbyNote: "Bereitschaft: Noch kein biologisches Profil für den Abgleich freigegeben."
+      onOpen({ openModal }) {
+        openModal(
+          "DNA & Serologie",
+          "<p>Station ist einsatzbereit. Noch kein biologisches Profil für den Abgleich im Inventar.</p>",
+          [{ label: "Schließen", variant: "btn--primary", onClick: (c) => c() }]
+        );
+      }
     },
     {
       id: "audio_dsp",
       name: "Audio- & Funk-DSP",
       image: "assets/scenes/labor_audio.jpg",
-      status: "standby",
+      status: "active",
       description: "Sprachfilterung und Spektrogramm-Analyse.",
-      standbyNote: "Bereitschaft: Keine Mitschnitte im aktuellen Fallordner."
+      onOpen({ openModal }) {
+        openModal(
+          "Audio- & Funk-DSP",
+          "<p>Station ist einsatzbereit. Aktuell keine Audio- oder Funkmitschnitte im Fallordner.</p>",
+          [{ label: "Schließen", variant: "btn--primary", onClick: (c) => c() }]
+        );
+      }
     }
   ],
 
