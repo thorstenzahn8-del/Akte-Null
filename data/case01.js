@@ -219,6 +219,7 @@ window.CASE_01_DATA = {
     {
       id: "dna_serology",
       name: "DNA & Serologie",
+      image: "assets/scenes/labor_dna.jpg",
       status: "standby",
       description: "Kapillarelektrophorese und Spuren-Profilierung.",
       standbyNote: "Bereitschaft: Noch kein biologisches Profil für den Abgleich freigegeben."
@@ -226,6 +227,7 @@ window.CASE_01_DATA = {
     {
       id: "audio_dsp",
       name: "Audio- & Funk-DSP",
+      image: "assets/scenes/labor_audio.jpg",
       status: "standby",
       description: "Sprachfilterung und Spektrogramm-Analyse.",
       standbyNote: "Bereitschaft: Keine Mitschnitte im aktuellen Fallordner."
