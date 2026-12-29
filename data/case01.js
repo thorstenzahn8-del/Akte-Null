@@ -162,7 +162,7 @@ window.CASE_01_DATA = {
       name: "Mikroskopie & Materialabgleich",
       image: "assets/scenes/labor_mikroskopie.jpg",
       status: "active",
-      description: "Vergleicht Fasern, Partikel und Oberflächenrückstände aus dem Gebäude.",
+      description: "Vergleicht Fasern, Partikel und Oberflächenrückstände.",
       onOpen({ state, openModal }) {
         const hasScuff = state.inventory.includes("sample_scuff");
         const hasFiber = state.inventory.includes("fiber_trace");
